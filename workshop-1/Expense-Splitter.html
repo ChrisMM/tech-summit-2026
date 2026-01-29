@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Splitter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .friend-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .friend-input input {
+            flex: 1;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+        }
+
+        .friends-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .friend-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .friend-tag button {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8em;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .friend-tag button:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .expense-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-row input,
+        .form-row select {
+            width: 100%;
+        }
+
+        .expenses-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .expense-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .expense-details {
+            flex: 1;
+        }
+
+        .expense-description {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .expense-meta {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .expense-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 15px;
+        }
+
+        .settlements {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .settlement-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .settlement-arrow {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .settlement-amount {
+            margin-left: auto;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2ecc71;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .balance-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .balance-card.positive {
+            border-color: #2ecc71;
+            background: #f0fff4;
+        }
+
+        .balance-card.negative {
+            border-color: #ff4757;
+            background: #fff5f5;
+        }
+
+        .balance-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .balance-card.positive .balance-amount {
+            color: #2ecc71;
+        }
+
+        .balance-card.negative .balance-amount {
+            color: #ff4757;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .expense-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .expense-amount {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Expense Splitter</h1>
+            <p>Split bills fairly and settle up easily</p>
+        </div>
+
+        <div class="content">
+            <!-- Friends Section -->
+            <div class="section">
+                <div class="section-title">👥 Friends</div>
+                <div class="friend-input">
+                    <input type="text" id="friendName" placeholder="Enter friend's name" />
+                    <button class="btn-primary" onclick="addFriend()">Add Friend</button>
+                </div>
+                <div class="friends-list" id="friendsList"></div>
+            </div>
+
+            <!-- Add Expense Section -->
+            <div class="section">
+                <div class="section-title">➕ Add Expense</div>
+                <div class="expense-form">
+                    <div class="form-row">
+                        <input type="text" id="expenseDescription" placeholder="What's this for?" />
+                        <input type="number" id="expenseAmount" placeholder="Amount" step="0.01" min="0" />
+                        <select id="expensePayer">
+                            <option value="">Who paid?</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="addExpense()">Add Expense</button>
+                </div>
+            </div>
+
+            <!-- Expenses List -->
+            <div class="section">
+                <div class="section-title">📝 Expenses</div>
+                <div class="expenses-list" id="expensesList"></div>
+            </div>
+
+            <!-- Balance Summary -->
+            <div class="section" id="balanceSection" style="display: none;">
+                <div class="section-title">💳 Balance Summary</div>
+                <div class="balance-summary" id="balanceSummary"></div>
+            </div>
+
+            <!-- Settlements -->
+            <div class="section" id="settlementsSection" style="display: none;">
+                <div class="section-title">✅ Who Owes Whom</div>
+                <div class="settlements" id="settlements"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let friends = [];
+        let expenses = [];
+
+        function addFriend() {
+            const input = document.getElementById('friendName');
+            const name = input.value.trim();
+            
+            if (!name) {
+                alert('Please enter a name');
+                return;
+            }
+            
+            if (friends.includes(name)) {
+                alert('This friend is already added');
+                return;
+            }
+            
+            friends.push(name);
+            input.value = '';
+            updateUI();
+        }
+
+        function removeFriend(name) {
+            // Check if friend has expenses
+            const hasExpenses = expenses.some(exp => exp.payer === name);
+            if (hasExpenses) {
+                if (!confirm(`${name} has expenses recorded. Remove anyway?`)) {
+                    return;
+                }
+                // Remove expenses associated with this friend
+                expenses = expenses.filter(exp => exp.payer !== name);
+            }
+            
+            friends = friends.filter(f => f !== name);
+            updateUI();
+        }
+
+        function addExpense() {
+            const description = document.getElementById('expenseDescription').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const payer = document.getElementById('expensePayer').value;
+            
+            if (!description || !amount || !payer) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (amount <= 0) {
+                alert('Amount must be greater than 0');
+                return;
+            }
+            
+            expenses.push({
+                id: Date.now(),
+                description,
+                amount,
+                payer,
+                date: new Date()
+            });
+            
+            document.getElementById('expenseDescription').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expensePayer').value = '';
+            
+            updateUI();
+        }
+
+        function removeExpense(id) {
+            expenses = expenses.filter(exp => exp.id !== id);
+            updateUI();
+        }
+
+        function calculateBalances() {
+            if (friends.length === 0) return {};
+            
+            const balances = {};
+            friends.forEach(friend => balances[friend] = 0);
+            
+            const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const perPersonShare = totalExpenses / friends.length;
+            
+            // Calculate how much each person paid
+            expenses.forEach(expense => {
+                balances[expense.payer] += expense.amount;
+            });
+            
+            // Subtract what each person should pay
+            friends.forEach(friend => {
+                balances[friend] -= perPersonShare;
+            });
+            
+            return balances;
+        }
+
+        function calculateSettlements() {
+            const balances = calculateBalances();
+            const settlements = [];
+            
+            // Separate creditors (owed money) and debtors (owe money)
+            const creditors = [];
+            const debtors = [];
+            
+            Object.entries(balances).forEach(([person, balance]) => {
+                if (balance > 0.01) {
+                    creditors.push({ person, amount: balance });
+                } else if (balance < -0.01) {
+                    debtors.push({ person, amount: -balance });
+                }
+            });
+            
+            // Sort by amount (largest first)
+            creditors.sort((a, b) => b.amount - a.amount);
+            debtors.sort((a, b) => b.amount - a.amount);
+            
+            // Match debtors with creditors
+            let i = 0, j = 0;
+            while (i < creditors.length && j < debtors.length) {
+                const creditor = creditors[i];
+                const debtor = debtors[j];
+                
+                const amount = Math.min(creditor.amount, debtor.amount);
+                
+                settlements.push({
+                    from: debtor.person,
+                    to: creditor.person,
+                    amount: amount
+                });
+                
+                creditor.amount -= amount;
+                debtor.amount -= amount;
+                
+                if (creditor.amount < 0.01) i++;
+                if (debtor.amount < 0.01) j++;
+            }
+            
+            return settlements;
+        }
+
+        function updateUI() {
+            // Update friends list
+            const friendsList = document.getElementById('friendsList');
+            if (friends.length === 0) {
+                friendsList.innerHTML = '<div style="color: #999; padding: 10px;">No friends added yet</div>';
+            } else {
+                friendsList.innerHTML = friends.map(friend => `
+                    <div class="friend-tag">
+                        ${friend}
+                        <button onclick="removeFriend('${friend}')">×</button>
+                    </div>
+                `).join('');
+            }
+            
+            // Update payer dropdown
+            const payerSelect = document.getElementById('expensePayer');
+            payerSelect.innerHTML = '<option value="">Who paid?</option>' + 
+                friends.map(friend => `<option value="${friend}">${friend}</option>`).join('');
+            
+            // Update expenses list
+            const expensesList = document.getElementById('expensesList');
+            if (expenses.length === 0) {
+                expensesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div>No expenses yet. Add one above!</div>
+                    </div>
+                `;
+            } else {
+                expensesList.innerHTML = expenses.map(expense => `
+                    <div class="expense-item">
+                        <div class="expense-details">
+                            <div class="expense-description">${expense.description}</div>
+                            <div class="expense-meta">Paid by ${expense.payer} • ${expense.date.toLocaleDateString()}</div>
+                        </div>
+                        <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                        <button class="btn-danger" onclick="removeExpense(${expense.id})">Delete</button>
+                    </div>
+                `).join('');
+            }
+            
+            // Update balance summary
+            if (expenses.length > 0 && friends.length > 0) {
+                const balances = calculateBalances();
+                const balanceSection = document.getElementById('balanceSection');
+                const balanceSummary = document.getElementById('balanceSummary');
+                
+                balanceSection.style.display = 'block';
+                balanceSummary.innerHTML = Object.entries(balances).map(([person, balance]) => {
+                    const isPositive = balance > 0.01;
+                    const isNegative = balance < -0.01;
+                    const className = isPositive ? 'positive' : isNegative ? 'negative' : '';
+                    const sign = isPositive ? '+' : '';
+                    
+                    return `
+                        <div class="balance-card ${className}">
+                            <div class="balance-name">${person}</div>
+                            <div class="balance-amount">${sign}$${balance.toFixed(2)}</div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                document.getElementById('balanceSection').style.display = 'none';
+            }
+            
+            // Update settlements
+            if (expenses.length > 0 && friends.length > 0) {
+                const settlements = calculateSettlements();
+                const settlementsSection = document.getElementById('settlementsSection');
+                const settlementsDiv = document.getElementById('settlements');
+                
+                settlementsSection.style.display = 'block';
+                
+                if (settlements.length === 0) {
+                    settlementsDiv.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">✨</div>
+                            <div>All settled up! Everyone is even.</div>
+                        </div>
+                    `;
+                } else {
+                    settlementsDiv.innerHTML = settlements.map(settlement => `
+                        <div class="settlement-item">
+                            <strong>${settlement.from}</strong>
+                            <span class="settlement-arrow">→</span>
+                            <strong>${settlement.to}</strong>
+                            <span class="settlement-amount">$${settlement.amount.toFixed(2)}</span>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                document.getElementById('settlementsSection').style.display = 'none';
+            }
+        }
+
+        // Handle Enter key for friend input
+        document.getElementById('friendName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addFriend();
+        });
+
+        // Handle Enter key for expense form
+        ['expenseDescription', 'expenseAmount'].forEach(id => {
+            document.getElementById(id).addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addExpense();
+            });
+        });
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
